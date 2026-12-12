@@ -5,6 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="trabalhos/LOGO1.png">
 <title>Diogo Coelho — Design Gráfico</title>
+<!-- ===========================================================
+     INTRO — arranque (tem de correr antes do resto da página)
+     Marca a página como "a carregar" para o ecrã de introdução
+     aparecer logo, sem piscar. Para a intro só aparecer UMA vez por
+     visita (e não em cada refresh), muda UMA_VEZ para true.
+=========================================================== -->
+<script>
+(function(){
+  var UMA_VEZ = false;          // true = só mostra a intro na 1.ª vez de cada sessão
+  var salta = false;
+  try{ if(UMA_VEZ && sessionStorage.getItem('introVista')) salta = true; }catch(e){}
+  window.__introSalta = salta;
+  if(!salta) document.documentElement.classList.add('a-carregar');
+
+  // rede de segurança: se algo correr mal, o site nunca fica bloqueado
+  setTimeout(function(){
+    document.documentElement.classList.remove('a-carregar');
+    var i = document.getElementById('intro');
+    if(i) i.style.display = 'none';
+  }, 12000);
+})();
+</script>
+<noscript><style>.intro{ display:none !important; }</style></noscript>
+
 
 <!-- ===========================================================
      TIPOS DE LETRA
@@ -824,9 +848,233 @@ footer{
   .lightbox-fechar{ top:16px; right:16px; width:44px; height:44px; font-size:18px; }
 }
 
+
+/* ===========================================================
+   10. ECRÃ DE INTRODUÇÃO (INTRO / LOADING)
+   Um ecrã inicial que cobre o site enquanto ele carrega:
+   - o nome aparece letra a letra, com uma marca de registo a rodar
+   - a barra de cor no fundo (as 4 cores do site) enche com o progresso
+   - no fim, as 4 colunas sobem uma a uma e revelam o site
+   Tudo é dimensionado com clamp() / vh / vw, por isso adapta-se a
+   telemóvel, tablet e desktop (também na horizontal).
+   Para mudar o tempo mínimo, ver MIN_MS no <script> (fim do ficheiro).
+=========================================================== */
+
+/* enquanto a intro está ativa: bloqueia o scroll e segura as
+   animações de entrada do hero (arrancam quando a intro sai) */
+html.a-carregar,
+html.a-carregar body{
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+html.a-carregar .hero-eyebrow,
+html.a-carregar .hero-logo,
+html.a-carregar .hero p,
+html.a-carregar .scroll-cue{
+  animation-play-state: paused;
+}
+
+.intro{
+  --pad: max(clamp(20px, 4vw, 56px), env(safe-area-inset-left));
+  --altura-barra: clamp(10px, 2.2vh, 22px);
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  z-index:200;
+  overflow:hidden;
+  color: var(--papel);
+  font-family: var(--font-body);
+  touch-action:none;
+  -webkit-user-select:none; user-select:none;
+}
+.intro.saindo{ pointer-events:none; }
+.intro.fechada{ display:none; }
+
+/* --- as 4 colunas que depois sobem para revelar o site --- */
+.intro-colunas{
+  position:absolute; inset:0;
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.intro-col{
+  position:relative;
+  width: calc(100% + 1px);          /* evita linhas finas entre colunas */
+  background: var(--tinta);
+  transition: transform 1s cubic-bezier(.77,0,.18,1);
+}
+/* a tira de cor no fundo de cada coluna = barra de progresso */
+.intro-col i{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height: var(--altura-barra);
+  background: var(--cor);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* --- conteúdo --- */
+.intro-conteudo{
+  position:absolute; inset:0;
+  transition: opacity .45s ease, transform .6s cubic-bezier(.6,0,.2,1);
+}
+
+.intro-topo{
+  position:absolute;
+  top: max(22px, env(safe-area-inset-top));
+  left: var(--pad); right: var(--pad);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  font-size: 12px;
+  font-weight:700;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+}
+.intro-topo > span{ opacity:.85; }
+
+.intro-centro{
+  position:absolute; inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap: clamp(12px, 3vh, 28px);
+  padding: 0 var(--pad);
+  text-align:center;
+}
+
+/* marca de registo (como nas provas de impressão) — roda com o progresso */
+.intro-registo{
+  width: clamp(34px, min(6vw, 8vh), 64px);
+  height:auto;
+  color: var(--papel);
+  opacity:0;
+  transition: opacity .6s ease .1s;
+  will-change: transform;
+}
+.intro.pronto .intro-registo{ opacity:1; }
+
+.intro-nome{
+  font-family: var(--font-display);
+  font-weight:800;
+  font-size: clamp(44px, min(19vw, 24vh), 220px);
+  line-height:1;
+  letter-spacing:-0.02em;
+  text-transform:uppercase;
+}
+.intro-nome .linha{
+  display:block;
+  overflow:hidden;                  /* esconde as letras antes de subirem */
+  padding: .04em 0;
+}
+.intro-nome .letra{
+  display:inline-block;
+  transform: translateY(115%);
+}
+.intro.pronto .intro-nome .letra{
+  transform: translateY(0);
+  transition: transform .9s cubic-bezier(.2,.8,.2,1);
+  transition-delay: calc(var(--n) * 60ms + 150ms);
+}
+/* 2.ª linha em contorno — igual ao estilo do título do hero.
+   paint-order evita linhas internas nas letras da fonte variável */
+.intro-nome .linha.contorno .letra{
+  color: var(--tinta);
+  -webkit-text-stroke: clamp(2px, .4vw, 4px) var(--papel);
+  paint-order: stroke fill;
+}
+
+.intro-base{
+  position:absolute;
+  left: var(--pad); right: var(--pad);
+  bottom: calc(var(--altura-barra) + clamp(14px, 3vh, 28px) + env(safe-area-inset-bottom));
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+}
+.intro-estado{
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  opacity:.85;
+  padding-bottom:.4em;
+}
+.intro-contador{
+  font-family: var(--font-display);
+  font-weight:800;
+  font-size: clamp(40px, min(9vw, 14vh), 120px);
+  line-height:.8;
+  letter-spacing:-0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.intro-contador .pc{
+  font-size:.4em;
+  color: var(--sol);
+  margin-left:.1em;
+  vertical-align: top;
+  display:inline-block;
+}
+
+/* --- saída: o conteúdo desvanece e as colunas sobem em cascata --- */
+.intro.saindo .intro-conteudo{
+  opacity:0;
+  transform: translateY(-24px);
+}
+.intro.saindo .intro-col{
+  transform: translateY(-101%);
+  transition-delay: calc(.25s + var(--i) * 90ms);
+}
+
+@media (max-width: 480px){
+  .intro-estado{ font-size:11px; letter-spacing:.22em; }
+}
+/* telemóvel na horizontal: pouca altura */
+@media (max-height: 430px){
+  .intro-estado{ display:none; }
+}
 </style>
 </head>
 <body>
+
+<!-- ===========================================================
+     ECRÃ DE INTRODUÇÃO — ver secção 10 do CSS e o último <script>
+=========================================================== -->
+<div class="intro" id="intro" role="status" aria-live="polite" aria-label="A carregar o portefólio de Diogo Coelho">
+  <div class="intro-colunas" aria-hidden="true">
+    <div class="intro-col" style="--i:0; --cor:var(--coral)"><i></i></div>
+    <div class="intro-col" style="--i:1; --cor:var(--sol)"><i></i></div>
+    <div class="intro-col" style="--i:2; --cor:var(--menta)"><i></i></div>
+    <div class="intro-col" style="--i:3; --cor:var(--violeta)"><i></i></div>
+  </div>
+
+  <div class="intro-conteudo">
+    <div class="intro-topo">
+      <span>Design Gráfico &amp; Fotomontagem</span>
+    </div>
+
+    <div class="intro-centro" aria-hidden="true">
+      <svg class="intro-registo" id="introRegisto" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="24" cy="24" r="12"/>
+        <path d="M24 2v14M24 32v14M2 24h14M32 24h14"/>
+        <circle cx="24" cy="24" r="4" fill="#FF5470" stroke="none"/>
+      </svg>
+      <div class="intro-nome">
+        <span class="linha" data-texto="Diogo"></span>
+        <span class="linha contorno" data-texto="Coelho"></span>
+      </div>
+    </div>
+
+    <div class="intro-base" aria-hidden="true">
+      <span class="intro-estado">A preparar o portefólio</span>
+      <span class="intro-contador"><span id="introNum">0</span><span class="pc">%</span></span>
+    </div>
+  </div>
+</div>
 
 <!-- Camada do efeito P&B -> cor à volta do rato -->
 <div class="foco-cor" aria-hidden="true"></div>
@@ -1495,6 +1743,110 @@ footer{
       pausado = false;
     }, { passive:true });
   });
+})();
+
+/* ===========================================================
+   INTRO / LOADING — controla o ecrã de introdução.
+   - O progresso mostrado sobe com o tempo, mas só chega aos 100%
+     quando a página (imagens incluídas) terminou de carregar.
+   - MIN_MS: duração mínima da intro (para a animação ser vista
+     mesmo que o site carregue depressa).
+   - MAX_MS: limite máximo — se o carregamento demorar mais do que
+     isto (ligação lenta), a intro termina na mesma.
+=========================================================== */
+(function(){
+  var intro = document.getElementById('intro');
+  if(!intro) return;
+  var raiz = document.documentElement;
+
+  // intro desligada (ver UMA_VEZ no <head>)
+  if(window.__introSalta){ intro.parentNode.removeChild(intro); return; }
+
+  var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MIN_MS = reduz ? 700 : 2400;
+  var MAX_MS = 8000;
+
+  // começa sempre no topo (a não ser que o endereço tenha #secção)
+  if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if(!location.hash) window.scrollTo(0, 0);
+
+  // parte o nome em letras, para animar uma a uma
+  var n = 0;
+  intro.querySelectorAll('.linha').forEach(function(linha){
+    var texto = linha.getAttribute('data-texto') || '';
+    for(var i = 0; i < texto.length; i++){
+      var s = document.createElement('span');
+      s.className = 'letra';
+      s.style.setProperty('--n', n++);
+      s.textContent = texto.charAt(i);
+      linha.appendChild(s);
+    }
+  });
+
+  var num     = document.getElementById('introNum');
+  var registo = document.getElementById('introRegisto');
+  var tiras   = intro.querySelectorAll('.intro-col i');
+
+  var carregado = document.readyState === 'complete';
+  if(!carregado) window.addEventListener('load', function(){ carregado = true; });
+
+  var p = 0;            // progresso mostrado (0–100)
+  var inicio = 0;
+  var arrancou = false;
+  var terminou = false;
+
+  function mostrar(v){
+    num.textContent = Math.round(v);
+    registo.style.transform = 'rotate(' + (v * 3.6) + 'deg)';
+    for(var i = 0; i < tiras.length; i++){
+      var f = Math.max(0, Math.min(1, (v - i * 25) / 25));
+      tiras[i].style.transform = 'scaleX(' + f + ')';
+    }
+  }
+
+  function sair(atraso){
+    if(terminou) return;
+    terminou = true;
+    setTimeout(function(){
+      intro.classList.add('saindo');
+      raiz.classList.remove('a-carregar');   // desbloqueia o scroll e arranca o hero
+      try{ sessionStorage.setItem('introVista', '1'); }catch(e){}
+      setTimeout(function(){
+        intro.classList.add('fechada');
+        if(intro.parentNode) intro.parentNode.removeChild(intro);
+      }, 1700);
+    }, atraso);
+  }
+
+  function passo(agora){
+    if(terminou) return;
+    var t = agora - inicio;
+    var alvo = Math.min(t / MIN_MS, 1) * 100;
+    // enquanto a página não carregou, fica pelos 88%
+    if(!carregado && t < MAX_MS) alvo = Math.min(alvo, 88);
+    p += (alvo - p) * 0.1;
+    if(alvo >= 100 && p > 99.5) p = 100;
+    mostrar(p);
+    if(p >= 100){ sair(350); return; }
+    requestAnimationFrame(passo);
+  }
+
+  function arrancar(){
+    if(arrancou) return;
+    arrancou = true;
+    intro.classList.add('pronto');
+    inicio = performance.now();
+    requestAnimationFrame(passo);
+  }
+
+  // espera pelas fontes (para o nome não aparecer com a letra errada)
+  if(document.fonts && document.fonts.ready){
+    document.fonts.ready.then(arrancar);
+    setTimeout(arrancar, 900);
+  }else{
+    arrancar();
+  }
+
 })();
 </script>
 
