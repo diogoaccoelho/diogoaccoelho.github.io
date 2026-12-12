@@ -1037,6 +1037,137 @@ html.a-carregar .scroll-cue{
 @media (max-height: 430px){
   .intro-estado{ display:none; }
 }
+
+/* ===========================================================
+   11. RESPONSIVO + INTERAÇÃO (secção adicionada)
+=========================================================== */
+body{ overflow-x:clip; }
+:focus-visible{ outline:3px solid var(--sol); outline-offset:3px; }
+.hero{ min-height:100vh; min-height:100svh; }
+.hero-logo{ width:clamp(190px,38vw,460px); max-width:80%; }
+.sobre-grid,.grelha,.trabalhos-header,.carrossel-wrap{ max-width:1600px; margin-left:auto; margin-right:auto; }
+.carrossel-item{ width:clamp(110px,13vw,190px); height:auto; aspect-ratio:128/90; }
+
+/* progresso do scroll, nas 4 cores do site */
+.progresso{ position:fixed; top:0; left:0; width:100%; height:4px; z-index:120; pointer-events:none;
+  transform-origin:left; transform:scaleX(0);
+  background:linear-gradient(90deg,var(--coral),var(--sol),var(--menta),var(--violeta)); }
+
+/* nav: esconde ao descer, volta ao subir; link da secção ativa */
+.nav{ transition:transform .5s cubic-bezier(.2,.8,.2,1); }
+.nav.escondida{ transform:translateY(-110%); }
+.nav a.ativo::after{ right:0; }
+
+/* títulos: palavra a palavra */
+.pal{ display:inline-block; overflow:hidden; vertical-align:top; padding:.05em 0 .15em; margin-bottom:-.15em; }
+.pal > span{ display:inline-block; transform:translateY(110%);
+  transition:transform .9s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--w) * 70ms + 120ms); }
+.visivel .pal > span{ transform:none; }
+
+/* imagens e cartões */
+.item img,.carrossel-item img{ transition:transform .8s cubic-bezier(.2,.8,.2,1); }
+.carrossel-item:hover img{ transform:scale(1.12); }
+.item::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.28), transparent 55%); }
+.item:hover::after{ opacity:1; }
+.item:active{ scale:.98; }
+.botao-contacto{ transition:transform .3s ease, background .3s ease, translate .25s ease; }
+.hero-conteudo,.campo-estrelas{ transition:translate .6s ease-out; }
+
+/* só com rato (não em ecrãs táteis) */
+@media (hover:hover) and (pointer:fine){
+  .grelha .item.visivel{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px)); }
+  .grelha .item.visivel:hover{ --ty:-6px; }
+  .grelha .item.inclinando{ transition:transform .15s ease-out, opacity .8s; }
+  .item:hover img{ transform:scale(1.06); }
+  .barra-lateral .swatch{ transition:flex .5s cubic-bezier(.2,.8,.2,1); }
+  .barra-lateral .swatch:hover{ flex:2.4; }
+}
+
+/* anel que segue o rato */
+.anel{ position:fixed; left:0; top:0; width:44px; height:44px; margin:-22px 0 0 -22px; z-index:150;
+  border:2px solid var(--papel); border-radius:50%; mix-blend-mode:difference; pointer-events:none; opacity:0;
+  transition:width .3s,height .3s,margin .3s,background .3s,opacity .3s; }
+.anel.on{ opacity:1; }
+.anel.grande{ width:84px; height:84px; margin:-42px 0 0 -42px; background:var(--papel); }
+.anel.mini{ width:14px; height:14px; margin:-7px 0 0 -7px; background:var(--papel); }
+
+/* lightbox: anterior / seguinte */
+.lb-seta{ position:fixed; top:50%; z-index:110; width:48px; height:48px; margin-top:-24px; border:0; border-radius:50%;
+  background:rgba(253,251,245,.14); color:var(--papel); font-size:20px; cursor:pointer;
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); transition:background .25s, transform .25s; }
+.lb-seta:hover{ background:var(--coral); transform:scale(1.1); }
+.lb-seta.ant{ left:20px; } .lb-seta.seg{ right:20px; }
+
+/* tablet / telemóvel */
+@media (max-width:800px){
+  .sobre{ padding-top:90px; padding-bottom:70px; }
+  .sobre-grid{ gap:28px; }
+  .marquee{ margin-top:56px; }
+}
+@media (max-width:700px){
+  .trabalhos-header{ padding-top:56px; margin-bottom:32px; }
+  .carrossel-wrap{ margin-top:40px; }
+  .contacto{ padding-top:72px; padding-bottom:72px; }
+  .contacto-links{ gap:18px; margin-top:36px; }
+  footer{ justify-content:center; text-align:center; }
+  .lightbox{ padding:12px; }
+  .lightbox-caixa{ width:100%; height:76dvh; }
+  .lightbox-caixa img{ max-width:100%; max-height:76dvh; }
+  .lightbox-dica{ bottom:28px; max-width:calc(100% - 140px); text-align:center; font-size:10px; }
+  .lb-seta{ top:auto; bottom:18px; margin:0; width:44px; height:44px; }
+  .lb-seta.ant{ left:18px; } .lb-seta.seg{ right:18px; }
+}
+@media (max-width:560px){
+  .nav{ padding:14px 12px; }
+  .nav .logo{ font-size:14px; }
+  .nav ul{ gap:12px; }
+  .nav a{ font-size:11px; letter-spacing:.04em; }
+}
+@media (max-width:380px){
+  .nav .logo{ font-size:12px; }
+  .nav ul{ gap:9px; }
+  .nav a{ font-size:10px; }
+}
+@media (max-height:500px) and (orientation:landscape){
+  .hero{ padding:90px 20px 60px; }
+  .scroll-cue{ display:none; }
+}
+@media (min-width:1800px){
+  .hero p{ font-size:22px; }
+  .sobre p{ font-size:20px; }
+}
+
+/* ===== PARALLAX COM MAIS DESTAQUE ===== */
+/* hero: movimento mais forte (0.5) + camada com margem para não mostrar falhas;
+   véu mais leve nas margens, com sombra só ao centro para o texto continuar legível */
+.hero-montagem{ top:-50%; height:150%; }
+.hero-montagem::after{
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(20,16,31,.5), rgba(20,16,31,0) 100%),
+    linear-gradient(180deg, rgba(20,16,31,.22), rgba(20,16,31,.12));
+}
+/* trabalhos: a imagem fica "parada" no ecrã e o conteúdo desliza por cima
+   (efeito de janela). clip-path impede-a de aparecer fora desta secção. */
+.trabalhos{ clip-path:inset(0); }
+.trabalhos-bg{ position:fixed; top:0; left:0; right:0; height:100vh; transform:none !important; }
+.trabalhos-bg::after{
+  background:linear-gradient(180deg, rgba(20,16,31,.62) 0%, rgba(20,16,31,.4) 25%, rgba(20,16,31,.38) 75%, rgba(20,16,31,.6) 100%);
+}
+
+/* ===== METEOROS ===== */
+.sobre,.contacto{ position:relative; isolation:isolate; }
+.flut-camada{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.flut{ position:absolute; }
+.flut-i{ width:100%; height:100%; opacity:0; animation:meteoro var(--dur,10s) linear var(--atr,0s) infinite; }
+.flut-i svg{ display:block; width:100%; height:100%; overflow:visible; transform:rotate(var(--ang,32deg)); }
+html.a-carregar .flut-i{ animation-play-state:paused; }
+@keyframes meteoro{
+  0%{ opacity:0; transform:translate(0,0); }
+  4%{ opacity:1; }
+  30%{ opacity:1; }
+  38%,100%{ opacity:0; transform:translate(var(--tx),var(--ty)); }
+}
 </style>
 </head>
 <body>
@@ -1112,7 +1243,7 @@ html.a-carregar .scroll-cue{
 
   <!-- HERO -->
   <section class="hero">
-    <div class="hero-montagem parallax-bg" data-velocidade="0.25" id="heroMontagem"></div>
+    <div class="hero-montagem parallax-bg" data-velocidade="0.5" id="heroMontagem"></div>
 
     <!-- BOLHAS DE ÁGUA — tamanhos e posições variadas, com um brilho
          no canto para parecerem gotas. data-velocidade controla o
@@ -1126,7 +1257,7 @@ html.a-carregar .scroll-cue{
     <div class="campo-estrelas" id="campoEstrelas"></div>
 
     <div class="hero-conteudo">
-      <span class="hero-eyebrow">Design Gráfico &amp Fotomontagem </span>
+      <span class="hero-eyebrow">Design Gráfico &amp; Fotomontagem </span>
       <img src="trabalhos/LOGO1.png" alt="Diogo Coelho" class="hero-logo">
       <p>Identidade visual, editorial e fotomontagem — a contar histórias através da cor e da forma.</p>
     </div>
@@ -1847,6 +1978,256 @@ html.a-carregar .scroll-cue{
     arrancar();
   }
 
+})();
+
+/* ===========================================================
+   INTERAÇÃO + ANIMAÇÕES EXTRA (secção adicionada)
+   progresso de scroll, nav inteligente, títulos palavra a palavra,
+   anel do rato, inclinação 3D dos cartões, botão magnético,
+   parallax do hero com o rato, marquee que acelera com o scroll
+   e setas anterior/seguinte no visualizador.
+=========================================================== */
+(function(){
+  var reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fino  = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var $ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var raiz = document.documentElement;
+
+  /* títulos palavra a palavra */
+  $('.sobre h2, .trabalhos-header h2, .contacto h2').forEach(function(h){
+    var w = 0, nos = Array.prototype.slice.call(h.childNodes);
+    h.textContent = '';
+    nos.forEach(function(n){
+      if(n.nodeType !== 3){ h.appendChild(n); return; }
+      n.textContent.split(/\s+/).filter(Boolean).forEach(function(p){
+        var s = document.createElement('span'), i = document.createElement('span');
+        s.className = 'pal'; i.style.setProperty('--w', w++); i.textContent = p;
+        s.appendChild(i); h.appendChild(s); h.appendChild(document.createTextNode(' '));
+      });
+    });
+  });
+
+  /* progresso, nav que esconde/aparece, marquee que acelera */
+  var prog = document.createElement('div');
+  prog.className = 'progresso'; document.body.appendChild(prog);
+  var nav = document.querySelector('.nav');
+  var track = document.querySelector('.marquee-track');
+  var anim = track && track.getAnimations && track.getAnimations()[0];
+  var ultimo = scrollY, vel = 0;
+
+  addEventListener('scroll', function(){
+    var y = scrollY, max = raiz.scrollHeight - innerHeight, d = y - ultimo;
+    ultimo = y;
+    prog.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
+    if(nav && !raiz.classList.contains('a-carregar')){
+      if(d > 4 && y > 300) nav.classList.add('escondida');
+      else if(d < -4 || y <= 300) nav.classList.remove('escondida');
+    }
+    vel = Math.max(vel, Math.min(Math.abs(d), 80));
+  }, { passive:true });
+
+  if(anim && !reduz){
+    (function volta(){
+      vel *= 0.93;
+      anim.playbackRate = 1 + vel / 8;
+      requestAnimationFrame(volta);
+    })();
+  }
+
+  /* link da secção ativa */
+  if('IntersectionObserver' in window){
+    var ob = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        $('.nav a').forEach(function(a){
+          a.classList.toggle('ativo', a.getAttribute('href') === '#' + e.target.id);
+        });
+      });
+    }, { rootMargin:'-45% 0px -50% 0px' });
+    $('#sobre, #trabalhos, #contacto').forEach(function(s){ ob.observe(s); });
+  }
+
+  /* só com rato e movimento permitido */
+  if(fino && !reduz){
+    /* anel que segue o rato */
+    var anel = document.createElement('div');
+    anel.className = 'anel'; document.body.appendChild(anel);
+    var mx = -100, my = -100, ax = -100, ay = -100;
+    addEventListener('mousemove', function(e){
+      mx = e.clientX; my = e.clientY; anel.classList.add('on');
+    }, { passive:true });
+    document.addEventListener('mouseleave', function(){ anel.classList.remove('on'); });
+    document.addEventListener('mouseover', function(e){
+      var cartao = e.target.closest('.item, .carrossel-item');
+      var link = e.target.closest('a, button');
+      anel.classList.toggle('grande', !!cartao);
+      anel.classList.toggle('mini', !!link && !cartao);
+    });
+    (function seguir(){
+      ax += (mx - ax) * 0.18; ay += (my - ay) * 0.18;
+      anel.style.transform = 'translate(' + ax + 'px,' + ay + 'px)';
+      requestAnimationFrame(seguir);
+    })();
+
+    /* inclinação 3D + brilho nos cartões */
+    $('.grelha .item').forEach(function(el){
+      el.addEventListener('pointerenter', function(){
+        el.style.transitionDelay = '0ms'; el.classList.add('inclinando');
+      });
+      el.addEventListener('pointermove', function(e){
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.style.setProperty('--ry', (x - .5) * 10 + 'deg');
+        el.style.setProperty('--rx', (.5 - y) * 10 + 'deg');
+        el.style.setProperty('--mx', x * 100 + '%');
+        el.style.setProperty('--my', y * 100 + '%');
+      });
+      el.addEventListener('pointerleave', function(){
+        el.classList.remove('inclinando');
+        el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
+      });
+    });
+
+    /* botão magnético */
+    var b = document.querySelector('.botao-contacto');
+    if(b){
+      b.addEventListener('pointermove', function(e){
+        var r = b.getBoundingClientRect();
+        b.style.translate = (e.clientX - r.left - r.width / 2) * .3 + 'px ' + (e.clientY - r.top - r.height / 2) * .4 + 'px';
+      });
+      b.addEventListener('pointerleave', function(){ b.style.translate = ''; });
+    }
+
+    /* parallax do hero com o rato */
+    var hero = document.querySelector('.hero');
+    var hc = document.querySelector('.hero-conteudo');
+    var ce = document.getElementById('campoEstrelas');
+    if(hero && hc && ce){
+      hero.addEventListener('pointermove', function(e){
+        var x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+        hc.style.translate = x * -24 + 'px ' + y * -16 + 'px';
+        ce.style.translate = x * 30 + 'px ' + y * 20 + 'px';
+      });
+    }
+  }
+
+  /* visualizador: anterior / seguinte (botões, setas do teclado) */
+  var lb = document.getElementById('lightbox'), atual = null;
+  document.body.addEventListener('click', function(e){
+    var g = e.target.closest('.item, .carrossel-item');
+    if(g) atual = g;
+  }, true);
+  function ir(d){
+    if(!atual || !lb.classList.contains('ativa')) return;
+    var lista = $(atual.classList.contains('item') ? '.grelha .item' : '#carrossel .carrossel-item');
+    var n = lista[(lista.indexOf(atual) + d + lista.length) % lista.length];
+    if(n) n.click();
+  }
+  ['ant','seg'].forEach(function(c, i){
+    var bt = document.createElement('button');
+    bt.className = 'lb-seta ' + c;
+    bt.setAttribute('aria-label', i ? 'Seguinte' : 'Anterior');
+    bt.textContent = i ? '→' : '←';
+    bt.addEventListener('click', function(){ ir(i ? 1 : -1); });
+    lb.appendChild(bt);
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight') ir(1);
+    if(e.key === 'ArrowLeft') ir(-1);
+  });
+})();
+
+/* ===========================================================
+   METEOROS — pedras com cauda de cor que atravessam cada secção em
+   diagonal, a ritmos diferentes, com pausas entre passagens. Também
+   se deslocam com o scroll (profundidade) e reagem ao rato.
+   Para mudar a quantidade/tamanho, ajusta SECCOES (2.º e 5.º valores).
+=========================================================== */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var R = Math.random, uid = 0;
+  var CORES = {
+    escuro:['--papel','--sol','--coral','--menta'],
+    claro:['--coral','--violeta','--menta','--tinta'],
+    sol:['--tinta','--coral','--violeta']
+  };
+  /* [secção, quantidade, z-index da camada, paleta, escala do tamanho] */
+  var SECCOES = [
+    ['.hero', 6, 1, 'escuro', 1],
+    ['.sobre', 4, -1, 'claro', 1],
+    ['.trabalhos', 6, 2, 'escuro', .75],
+    ['.contacto', 4, -1, 'sol', 1]
+  ];
+  function meteoro(){
+    var k = ++uid;
+    return '<svg viewBox="0 0 200 64" aria-hidden="true"><defs>' +
+      '<linearGradient id="mt'+k+'" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".85"/></linearGradient>' +
+      '<radialGradient id="mh'+k+'"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>' +
+      '<path d="M0 32L170 20V44z" fill="url(#mt'+k+')"/>' +
+      '<path d="M60 32L170 26V38z" fill="url(#mt'+k+')" opacity=".7"/>' +
+      '<circle cx="176" cy="32" r="30" fill="url(#mh'+k+')"/>' +
+      '<path d="M163 28l7-10 12 3 7 11-4 12-11 5-11-6z" fill="currentColor"/>' +
+      '<circle cx="172" cy="27" r="4" fill="#fff" fill-opacity=".4"/>' +
+      '<circle cx="181" cy="38" r="3.5" fill="#000" fill-opacity=".25"/></svg>';
+  }
+  var esc = Math.min(Math.max(innerWidth / 1300, .6), 1.15);
+  var secs = [], mx = 0, my = 0, pendente = false;
+
+  SECCOES.forEach(function(c){
+    var sec = document.querySelector(c[0]);
+    if(!sec) return;
+    var camada = document.createElement('div');
+    camada.className = 'flut-camada';
+    camada.style.zIndex = c[2];
+    sec.insertBefore(camada, sec.firstChild);
+    var S = { el:sec, itens:[] };
+    var n = Math.max(3, Math.round(c[1] * esc));
+    for(var i = 0; i < n; i++){
+      var tam = (90 + R() * 110) * esc * c[4];
+      var o = document.createElement('div'), d = document.createElement('div');
+      var dir = R() < .5 ? 1 : -1;
+      var a = (25 + R() * 18) * Math.PI / 180;
+      var dist = 260 + R() * 320, dur = 9 + R() * 7;
+      o.className = 'flut'; d.className = 'flut-i';
+      o.style.width = tam.toFixed(0) + 'px';
+      o.style.height = (tam * .32).toFixed(0) + 'px';
+      o.style.top = ((i + R() * .8) / n * 85 + 2).toFixed(1) + '%';
+      o.style.left = (R() * 80 + 5).toFixed(1) + '%';
+      d.style.setProperty('--dur', dur.toFixed(1) + 's');
+      d.style.setProperty('--atr', (-R() * dur).toFixed(1) + 's');
+      d.style.setProperty('--tx', (Math.cos(a) * dist * dir).toFixed(0) + 'px');
+      d.style.setProperty('--ty', (Math.sin(a) * dist).toFixed(0) + 'px');
+      d.style.setProperty('--ang', (dir === 1 ? a * 180 / Math.PI : 180 - a * 180 / Math.PI).toFixed(0) + 'deg');
+      var p = CORES[c[3]];
+      d.style.color = 'var(' + p[Math.floor(R() * p.length)] + ')';
+      d.innerHTML = meteoro();
+      o.appendChild(d); camada.appendChild(o);
+      S.itens.push({ el:o, prof:(R() < .3 ? -1 : 1) * (.06 + R() * .22) });
+    }
+    secs.push(S);
+  });
+
+  function atualizar(){
+    pendente = false;
+    var vh = innerHeight;
+    secs.forEach(function(S){
+      var r = S.el.getBoundingClientRect();
+      if(r.bottom < -200 || r.top > vh + 200) return;
+      var c = (r.top + r.height / 2) - vh / 2;
+      S.itens.forEach(function(o){
+        var y = Math.max(-240, Math.min(240, -c * o.prof));
+        o.el.style.translate = (mx * o.prof * 80) + 'px ' + (y + my * o.prof * 50) + 'px';
+      });
+    });
+  }
+  function pedir(){ if(!pendente){ pendente = true; requestAnimationFrame(atualizar); } }
+  addEventListener('scroll', pedir, { passive:true });
+  addEventListener('resize', pedir);
+  if(fino) addEventListener('mousemove', function(e){
+    mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; pedir();
+  }, { passive:true });
+  atualizar();
 })();
 </script>
 
