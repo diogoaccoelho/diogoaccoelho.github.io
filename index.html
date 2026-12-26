@@ -1390,6 +1390,50 @@ html.a-carregar .scroll-cue{
   transition: border-width .9s linear;
   filter: drop-shadow(0 -1px 1px rgba(20,16,31,.3));
 }
+/* ===========================================================
+   14. NOME NO HERO — plano, em duas linhas desencontradas
+   Entra com a página; nos dispositivos com rato, cada letra muda
+   de cor (uma cor da paleta) quando passas por cima.
+=========================================================== */
+.hero .hero-nome{
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(48px, min(13vw, 21vh), 176px);
+  line-height: .9;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: var(--papel);
+  margin: 0 auto;
+  opacity: 0;
+  animation: entra-hero .9s cubic-bezier(.2,.7,.2,1) .32s forwards;
+}
+html.a-carregar .hero-nome{ animation-play-state: paused; }
+
+.hero-nome .palavra{
+  display: block;
+  width: max-content;
+  margin: 0 auto;
+  padding: .02em 0;
+}
+/* composição "desencontrada": cada palavra ligeiramente para o seu lado */
+.hero-nome .palavra:nth-child(1){ transform: translateX(-.28em); }
+.hero-nome .palavra:nth-child(2){ transform: translateX(.28em); }
+
+.hero-nome .l{
+  display: inline-block;
+  transition: color .25s ease, transform .4s cubic-bezier(.2,.8,.2,1);
+}
+@media (hover:hover){
+  .hero-nome .l:hover{ transform: translateY(-.05em); }
+  .hero-nome .l:nth-child(4n+1):hover{ color: var(--coral); }
+  .hero-nome .l:nth-child(4n+2):hover{ color: var(--sol); }
+  .hero-nome .l:nth-child(4n+3):hover{ color: var(--menta); }
+  .hero-nome .l:nth-child(4n+4):hover{ color: var(--violeta); }
+}
+/* telemóvel: nome maior */
+@media (max-width: 700px){
+  .hero .hero-nome{ font-size: clamp(48px, min(18vw, 21vh), 176px); }
+}
 </style>
 </head>
 <body>
@@ -1480,7 +1524,13 @@ html.a-carregar .scroll-cue{
 
     <div class="hero-conteudo">
       <span class="hero-eyebrow">Design Gráfico &amp Fotomontagem </span>
-      <img src="trabalhos/LOGO1.png" alt="Diogo Coelho" class="hero-logo">
+      <!-- NOME — plano, em duas linhas desencontradas. As letras são
+           separadas por JavaScript (script "NOME") só para mudarem de
+           cor, uma a uma, quando passas o rato por cima. -->
+      <h1 class="hero-nome" aria-label="Diogo Coelho">
+        <span class="palavra" aria-hidden="true">Diogo</span>
+        <span class="palavra" aria-hidden="true">Coelho</span>
+      </h1>
       <p>Identidade visual, editorial e fotomontagem — a contar histórias através da cor e da forma.</p>
     </div>
 
@@ -2650,6 +2700,22 @@ html.a-carregar .scroll-cue{
     });
     mo.observe(raiz, { attributes: true, attributeFilter: ['class'] });
   }
+})();
+/* ===========================================================
+   NOME — separa o nome do hero em letras, para cada uma poder
+   mudar de cor quando passas o rato por cima.
+=========================================================== */
+(function(){
+  document.querySelectorAll('.hero-nome .palavra').forEach(function(p){
+    var texto = p.textContent;
+    p.textContent = '';
+    for(var i = 0; i < texto.length; i++){
+      var l = document.createElement('span');
+      l.className = 'l';
+      l.textContent = texto.charAt(i);
+      p.appendChild(l);
+    }
+  });
 })();
 </script>
 
