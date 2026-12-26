@@ -1037,136 +1037,358 @@ html.a-carregar .scroll-cue{
 @media (max-height: 430px){
   .intro-estado{ display:none; }
 }
+/* ===========================================================
+   11. "SCROLL" SEMPRE CENTRADO
+   Antes, duas animações disputavam o mesmo "transform" e o texto
+   ficava deslocado para a direita. Agora o centro é feito com
+   left/right/margin (sem transform), por isso é exato em qualquer
+   ecrã, e as animações só mexem na vertical.
+=========================================================== */
+.hero{
+  min-height: 100vh;
+  min-height: 100svh;       /* telemóvel: não fica escondido atrás da barra do browser */
+}
+.scroll-cue{
+  left:0; right:0;
+  margin: 0 auto;
+  width: max-content;
+  transform: none;
+  bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px));
+  animation:
+    entra-hero .9s cubic-bezier(.2,.7,.2,1) .9s forwards,
+    flutuar 2.4s ease-in-out 1.9s infinite;
+}
+.scroll-cue .scroll-txt{
+  font-style: normal;
+  padding-left: .2em;       /* compensa o espaço que o letter-spacing deixa depois da última letra */
+}
+@keyframes flutuar{
+  0%,100%{ transform: translateY(0); }
+  50%{ transform: translateY(10px); }
+}
+@media (max-height: 520px){
+  .scroll-cue{ bottom: 14px; }
+  .scroll-cue span{ height: 20px; }
+}
 
 /* ===========================================================
-   11. RESPONSIVO + INTERAÇÃO (secção adicionada)
+   12. NATAL — NEVE A CAIR E A ACUMULAR
+   - #neve: canvas por cima de tudo (não bloqueia cliques)
+   - .neve-topo: "capa" de neve no topo de cada cartão de trabalho
+     (e no botão de contacto). Cresce devagar ao longo do tempo.
+   Para escolher o que acumula neve, ver SUPERFICIES no script.
 =========================================================== */
-body{ overflow-x:clip; }
-:focus-visible{ outline:3px solid var(--sol); outline-offset:3px; }
-.hero{ min-height:100vh; min-height:100svh; }
-.hero-logo{ width:clamp(190px,38vw,460px); max-width:80%; }
-.sobre-grid,.grelha,.trabalhos-header,.carrossel-wrap{ max-width:1600px; margin-left:auto; margin-right:auto; }
-.carrossel-item{ width:clamp(110px,13vw,190px); height:auto; aspect-ratio:128/90; }
+#neve{
+  position: fixed;
+  left:0; top:0;
+  width:100%; height:100%;
+  z-index: 97;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+#neve.ativa{ opacity: 1; }
 
-/* progresso do scroll, nas 4 cores do site */
-.progresso{ position:fixed; top:0; left:0; width:100%; height:4px; z-index:120; pointer-events:none;
-  transform-origin:left; transform:scaleX(0);
-  background:linear-gradient(90deg,var(--coral),var(--sol),var(--menta),var(--violeta)); }
-
-/* nav: esconde ao descer, volta ao subir; link da secção ativa */
-.nav{ transition:transform .5s cubic-bezier(.2,.8,.2,1); }
-.nav.escondida{ transform:translateY(-110%); }
-.nav a.ativo::after{ right:0; }
-
-/* títulos: palavra a palavra */
-.pal{ display:inline-block; overflow:hidden; vertical-align:top; padding:.05em 0 .15em; margin-bottom:-.15em; }
-.pal > span{ display:inline-block; transform:translateY(110%);
-  transition:transform .9s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--w) * 70ms + 120ms); }
-.visivel .pal > span{ transform:none; }
-
-/* imagens e cartões */
-.item img,.carrossel-item img{ transition:transform .8s cubic-bezier(.2,.8,.2,1); }
-.carrossel-item:hover img{ transform:scale(1.12); }
-.item::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s;
-  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.28), transparent 55%); }
-.item:hover::after{ opacity:1; }
-.item:active{ scale:.98; }
-.botao-contacto{ transition:transform .3s ease, background .3s ease, translate .25s ease; }
-.hero-conteudo,.campo-estrelas{ transition:translate .6s ease-out; }
-
-/* só com rato (não em ecrãs táteis) */
-@media (hover:hover) and (pointer:fine){
-  .grelha .item.visivel{ transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0px)); }
-  .grelha .item.visivel:hover{ --ty:-6px; }
-  .grelha .item.inclinando{ transition:transform .15s ease-out, opacity .8s; }
-  .item:hover img{ transform:scale(1.06); }
-  .barra-lateral .swatch{ transition:flex .5s cubic-bezier(.2,.8,.2,1); }
-  .barra-lateral .swatch:hover{ flex:2.4; }
+.neve-topo{
+  position:absolute;
+  left:0; right:0;
+  bottom: calc(100% - 3px);          /* assenta no topo, com 3px a tapar a borda */
+  height: var(--neve-max, 14px);
+  z-index: 3;
+  pointer-events:none;
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--k, 0));    /* --k vai de 0 a 1 (ver script) */
+  transition: transform .9s linear;
+  filter: drop-shadow(0 -1px 1px rgba(20,16,31,.35));
+}
+.neve-topo svg{
+  display:block;
+  width:100%; height:100%;
+  overflow: visible;
 }
 
-/* anel que segue o rato */
-.anel{ position:fixed; left:0; top:0; width:44px; height:44px; margin:-22px 0 0 -22px; z-index:150;
-  border:2px solid var(--papel); border-radius:50%; mix-blend-mode:difference; pointer-events:none; opacity:0;
-  transition:width .3s,height .3s,margin .3s,background .3s,opacity .3s; }
-.anel.on{ opacity:1; }
-.anel.grande{ width:84px; height:84px; margin:-42px 0 0 -42px; background:var(--papel); }
-.anel.mini{ width:14px; height:14px; margin:-7px 0 0 -7px; background:var(--papel); }
+/* Os cartões deixam de cortar tudo o que sai da caixa, para a neve
+   poder ficar POR CIMA do cartão. O clip-path continua a cortar
+   dos lados e em baixo (com os cantos redondos de sempre). */
+.item{
+  --neve-max: clamp(11px, 1.4vw, 19px);
+  overflow: visible;
+  clip-path: inset(calc(var(--neve-max) * -1 - 8px) 0 0 0 round 0 0 var(--radius) var(--radius));
+}
+.item img{ border-radius: var(--radius); }
+.item .legenda{ border-radius: 0 0 var(--radius) var(--radius); }
 
-/* lightbox: anterior / seguinte */
-.lb-seta{ position:fixed; top:50%; z-index:110; width:48px; height:48px; margin-top:-24px; border:0; border-radius:50%;
-  background:rgba(253,251,245,.14); color:var(--papel); font-size:20px; cursor:pointer;
-  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); transition:background .25s, transform .25s; }
-.lb-seta:hover{ background:var(--coral); transform:scale(1.1); }
-.lb-seta.ant{ left:20px; } .lb-seta.seg{ right:20px; }
+/* ===========================================================
+   13. "EXPLORAR TUDO" — botão + galeria com zoom
+=========================================================== */
+.explorar-btn{
+  -webkit-appearance:none; appearance:none;
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  opacity:1;
+  font-family: var(--font-display);
+  font-weight:700;
+  color: var(--papel);
+  background: rgba(253,251,245,.08);
+  border: 1.5px solid rgba(253,251,245,.4);
+  border-radius: 999px;
+  padding: 0 24px;
+  min-height: 48px;
+  cursor:pointer;
+  touch-action: manipulation;
+  transition: background .3s ease, color .3s ease, border-color .3s ease, transform .3s ease;
+}
+.explorar-btn svg{ width:16px; height:16px; flex:none; }
+.explorar-btn .contagem{ opacity:.6; letter-spacing:.1em; }
+.explorar-btn .contagem:not(:empty)::before{ content:"·"; margin-right:12px; }
+.explorar-btn:hover,
+.explorar-btn:focus-visible{
+  background: var(--papel);
+  color: var(--tinta);
+  border-color: var(--papel);
+  transform: translateY(-2px);
+  outline:none;
+}
 
-/* tablet / telemóvel */
-@media (max-width:800px){
-  .sobre{ padding-top:90px; padding-bottom:70px; }
-  .sobre-grid{ gap:28px; }
-  .marquee{ margin-top:56px; }
+.galeria{
+  --pad-g: clamp(20px, 4vw, 56px);
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100vh;
+  height:100dvh;
+  z-index: 95;
+  display:flex;
+  flex-direction:column;
+  background: rgba(20,16,31,.97);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform: scale(1.06);               /* abre com um "zoom out" suave */
+  transition: opacity .4s ease, transform .6s cubic-bezier(.2,.8,.2,1), visibility 0s linear .6s;
+}
+.galeria.aberta{
+  opacity:1;
+  visibility:visible;
+  pointer-events:all;
+  transform:none;
+  transition: opacity .4s ease, transform .6s cubic-bezier(.2,.8,.2,1), visibility 0s;
+}
+.galeria-topo{
+  flex:none;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  padding: max(28px, env(safe-area-inset-top)) calc(var(--pad-g) + 70px) 22px var(--pad-g);
+}
+.galeria-eyebrow{
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color: var(--sol);
+  margin-bottom:10px;
+}
+.galeria-topo h2{
+  color: var(--papel);
+  font-size: clamp(30px, 5vw, 56px);
+}
+.galeria-contagem{
+  color:#b3adc4;
+  font-size:13px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  padding-bottom:6px;
+}
+.galeria-scroll{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 6px var(--pad-g) max(60px, env(safe-area-inset-bottom));
+}
+.galeria-grelha{
+  column-count:4;
+  column-gap:14px;
+  max-width:1500px;
+  margin:0 auto;
+}
+@media (max-width:1100px){ .galeria-grelha{ column-count:3; } }
+@media (max-width:700px){
+  .galeria-grelha{ column-count:2; column-gap:10px; }
+  .galeria-topo{ padding-right: calc(var(--pad-g) + 62px); }
+  .galeria-contagem{ display:none; }
+}
+
+.galeria-item{
+  display:block;
+  position:relative;
+  width:100%;
+  margin: 0 0 14px;
+  padding:0;
+  border:0;
+  min-height:80px;
+  border-radius:14px;
+  overflow:hidden;
+  cursor: zoom-in;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  background: linear-gradient(135deg, var(--violeta), var(--coral));
+  color: var(--papel);
+  font: inherit;
+  text-align:left;
+  transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s ease;
+}
+@media (max-width:700px){ .galeria-item{ margin-bottom:10px; border-radius:12px; } }
+.galeria-item img{ width:100%; height:auto; display:block; }
+.galeria-item:hover,
+.galeria-item:focus-visible{
+  transform: scale(1.035);
+  box-shadow: 0 18px 40px rgba(0,0,0,.5);
+  z-index:2;
+  outline:none;
+}
+.galeria-item:focus-visible{ box-shadow: 0 0 0 3px var(--sol), 0 18px 40px rgba(0,0,0,.5); }
+
+/* os cartões "entram" em zoom, um a seguir ao outro */
+.galeria.aberta .galeria-item{
+  animation: galeria-entra .7s cubic-bezier(.2,.8,.2,1) backwards;
+  animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+}
+@keyframes galeria-entra{
+  from{ opacity:0; transform: scale(.78) translateY(26px); }
+  to{ opacity:1; transform: none; }
+}
+.galeria-legenda{
+  position:absolute;
+  left:0; right:0; bottom:0;
+  padding: 26px 12px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,.72), transparent);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.25;
+  opacity:0;
+  transform: translateY(6px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.galeria-item:hover .galeria-legenda,
+.galeria-item:focus-visible .galeria-legenda{ opacity:1; transform:none; }
+@media (hover:none){ .galeria-legenda{ opacity:1; transform:none; } }
+
+.galeria-fechar{
+  position:fixed;
+  top:24px; right:24px;
+  z-index:96;
+  width:52px; height:52px;
+  border-radius:50%;
+  background: var(--papel);
+  color: var(--tinta);
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family: var(--font-display);
+  font-size:22px;
+  line-height:1;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  transition: transform .25s ease, background .25s ease, color .25s ease;
+}
+.galeria-fechar:hover,
+.galeria-fechar:focus-visible{
+  background: var(--coral);
+  color: var(--papel);
+  transform: scale(1.08) rotate(90deg);
+  outline:none;
 }
 @media (max-width:700px){
-  .trabalhos-header{ padding-top:56px; margin-bottom:32px; }
-  .carrossel-wrap{ margin-top:40px; }
-  .contacto{ padding-top:72px; padding-bottom:72px; }
-  .contacto-links{ gap:18px; margin-top:36px; }
-  footer{ justify-content:center; text-align:center; }
-  .lightbox{ padding:12px; }
-  .lightbox-caixa{ width:100%; height:76dvh; }
-  .lightbox-caixa img{ max-width:100%; max-height:76dvh; }
-  .lightbox-dica{ bottom:28px; max-width:calc(100% - 140px); text-align:center; font-size:10px; }
-  .lb-seta{ top:auto; bottom:18px; margin:0; width:44px; height:44px; }
-  .lb-seta.ant{ left:18px; } .lb-seta.seg{ right:18px; }
-}
-@media (max-width:560px){
-  .nav{ padding:14px 12px; }
-  .nav .logo{ font-size:14px; }
-  .nav ul{ gap:12px; }
-  .nav a{ font-size:11px; letter-spacing:.04em; }
-}
-@media (max-width:380px){
-  .nav .logo{ font-size:12px; }
-  .nav ul{ gap:9px; }
-  .nav a{ font-size:10px; }
-}
-@media (max-height:500px) and (orientation:landscape){
-  .hero{ padding:90px 20px 60px; }
-  .scroll-cue{ display:none; }
-}
-@media (min-width:1800px){
-  .hero p{ font-size:22px; }
-  .sobre p{ font-size:20px; }
+  .galeria-fechar{ top:16px; right:16px; width:44px; height:44px; font-size:18px; }
 }
 
-/* ===== PARALLAX COM MAIS DESTAQUE ===== */
-/* hero: movimento mais forte (0.5) + camada com margem para não mostrar falhas;
-   véu mais leve nas margens, com sombra só ao centro para o texto continuar legível */
-.hero-montagem{ top:-50%; height:150%; }
-.hero-montagem::after{
-  background:
-    radial-gradient(ellipse 60% 55% at 50% 50%, rgba(20,16,31,.5), rgba(20,16,31,0) 100%),
-    linear-gradient(180deg, rgba(20,16,31,.22), rgba(20,16,31,.12));
+/* --- visualizador: setas, contador e o "zoom" a partir do cartão --- */
+.lightbox-fantasma{
+  position:fixed;
+  z-index:105;
+  max-width:none;
+  object-fit:cover;
+  border-radius:10px;
+  pointer-events:none;
+  transition:
+    left .55s cubic-bezier(.2,.8,.2,1),
+    top .55s cubic-bezier(.2,.8,.2,1),
+    width .55s cubic-bezier(.2,.8,.2,1),
+    height .55s cubic-bezier(.2,.8,.2,1),
+    border-radius .55s ease,
+    opacity .25s ease;
 }
-/* trabalhos: a imagem fica "parada" no ecrã e o conteúdo desliza por cima
-   (efeito de janela). clip-path impede-a de aparecer fora desta secção. */
-.trabalhos{ clip-path:inset(0); }
-.trabalhos-bg{ position:fixed; top:0; left:0; right:0; height:100vh; transform:none !important; }
-.trabalhos-bg::after{
-  background:linear-gradient(180deg, rgba(20,16,31,.62) 0%, rgba(20,16,31,.4) 25%, rgba(20,16,31,.38) 75%, rgba(20,16,31,.6) 100%);
+.lightbox-contador{
+  display:none;
+  position:fixed;
+  top:36px; left:28px;
+  z-index:110;
+  color: var(--papel);
+  font-family: var(--font-display);
+  font-size:12px;
+  letter-spacing:.2em;
+  opacity:.75;
 }
-
-/* ===== METEOROS ===== */
-.sobre,.contacto{ position:relative; isolation:isolate; }
-.flut-camada{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
-.flut{ position:absolute; }
-.flut-i{ width:100%; height:100%; opacity:0; animation:meteoro var(--dur,10s) linear var(--atr,0s) infinite; }
-.flut-i svg{ display:block; width:100%; height:100%; overflow:visible; transform:rotate(var(--ang,32deg)); }
-html.a-carregar .flut-i{ animation-play-state:paused; }
-@keyframes meteoro{
-  0%{ opacity:0; transform:translate(0,0); }
-  4%{ opacity:1; }
-  30%{ opacity:1; }
-  38%,100%{ opacity:0; transform:translate(var(--tx),var(--ty)); }
+.lightbox-nav{
+  display:none;
+  position:fixed;
+  top:50%;
+  z-index:110;
+  width:52px; height:52px;
+  margin-top:-26px;
+  border-radius:50%;
+  border:none;
+  background: rgba(253,251,245,.16);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--papel);
+  font-family: var(--font-display);
+  font-size:22px;
+  line-height:1;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  touch-action: manipulation;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+.lightbox-nav.anterior{ left:20px; }
+.lightbox-nav.seguinte{ right:20px; }
+.lightbox-nav:hover,
+.lightbox-nav:focus-visible{ background: var(--papel); color: var(--tinta); outline:none; }
+.lightbox.com-lista .lightbox-nav{ display:flex; }
+.lightbox.com-lista .lightbox-contador{ display:block; }
+@media (max-width:700px){
+  .lightbox-contador{ top:30px; left:20px; }
+  .lightbox-nav{ top:auto; bottom:18px; margin-top:0; width:44px; height:44px; font-size:18px; }
+  .lightbox-nav.anterior{ left:20px; }
+  .lightbox-nav.seguinte{ right:20px; }
+  .lightbox.com-lista .lightbox-dica{ display:none; }
+}
+/* A neve contorna os cantos redondos: uma "borda" só em cima, com o
+   mesmo arredondado do cartão, que se afina naturalmente ao descer
+   pelos cantos. Cresce com --k, tal como os montes de neve. */
+.neve-borda{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  pointer-events:none;
+  box-sizing:border-box;
+  border-radius: inherit;
+  border-style: solid;
+  border-color: #f3f7ff transparent transparent transparent;
+  border-width: calc(var(--k, 0) * var(--neve-borda, 7px)) 0 0 0;
+  transition: border-width .9s linear;
+  filter: drop-shadow(0 -1px 1px rgba(20,16,31,.3));
 }
 </style>
 </head>
@@ -1243,7 +1465,7 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
 
   <!-- HERO -->
   <section class="hero">
-    <div class="hero-montagem parallax-bg" data-velocidade="0.5" id="heroMontagem"></div>
+    <div class="hero-montagem parallax-bg" data-velocidade="0.25" id="heroMontagem"></div>
 
     <!-- BOLHAS DE ÁGUA — tamanhos e posições variadas, com um brilho
          no canto para parecerem gotas. data-velocidade controla o
@@ -1257,12 +1479,12 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
     <div class="campo-estrelas" id="campoEstrelas"></div>
 
     <div class="hero-conteudo">
-      <span class="hero-eyebrow">Design Gráfico &amp; Fotomontagem </span>
+      <span class="hero-eyebrow">Design Gráfico &amp Fotomontagem </span>
       <img src="trabalhos/LOGO1.png" alt="Diogo Coelho" class="hero-logo">
       <p>Identidade visual, editorial e fotomontagem — a contar histórias através da cor e da forma.</p>
     </div>
 
-    <div class="scroll-cue"><span></span>Scroll</div>
+    <div class="scroll-cue"><span></span><i class="scroll-txt">Scroll</i></div>
   </section>
 
   <!-- SOBRE -->
@@ -1349,7 +1571,11 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
          a respetiva data-imagem-grande. Para adicionar mais, basta
          copiar um .carrossel-item. -->
     <div class="carrossel-wrap revela">
-      <div class="carrossel-titulo">Explorar tudo</div>
+      <button type="button" class="carrossel-titulo explorar-btn" id="explorarTudo" aria-haspopup="dialog">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        <span>Explorar tudo</span>
+        <span class="contagem" id="explorarContagem"></span>
+      </button>
       <div class="carrossel" id="carrossel">
         <div class="carrossel-item" data-titulo="Marca A" data-imagem-grande="trabalhos/projetopequenogrande1.jpg">
           <img src="trabalhos/projetopequeno1.jpg" alt="Identidade Visual — Marca A" loading="lazy" onerror="this.closest('.carrossel-item').classList.add('sem-imagem')">
@@ -1426,7 +1652,39 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
   </div>
   <span class="lightbox-dica">Clica para ampliar · arrasta para explorar</span>
   <button class="lightbox-fechar" id="lightboxFechar" aria-label="Fechar pré-visualização">✕</button>
+  <span class="lightbox-contador" id="lightboxContador" aria-live="polite"></span>
+  <button class="lightbox-nav anterior" id="lightboxAnterior" type="button" aria-label="Projeto anterior">←</button>
+  <button class="lightbox-nav seguinte" id="lightboxSeguinte" type="button" aria-label="Projeto seguinte">→</button>
 </div>
+
+<!-- GALERIA "EXPLORAR TUDO" — mostra todos os projetos de uma vez.
+     Os cartões são criados por JavaScript a partir dos trabalhos que
+     já existem na página (grelha + carrossel), sem repetir nenhum.
+     Ao clicar num, abre-se o visualizador com zoom. -->
+<div class="galeria" id="galeria" role="dialog" aria-modal="true" aria-labelledby="galeriaTitulo" aria-hidden="true">
+  <div class="galeria-topo">
+    <div>
+      <span class="galeria-eyebrow">Portefólio</span>
+      <h2 id="galeriaTitulo">Todos os projetos</h2>
+    </div>
+    <span class="galeria-contagem" id="galeriaContagem"></span>
+  </div>
+  <div class="galeria-scroll" id="galeriaScroll">
+    <div class="galeria-grelha" id="galeriaGrelha"></div>
+  </div>
+  <button class="galeria-fechar" id="galeriaFechar" type="button" aria-label="Fechar galeria">✕</button>
+</div>
+
+<!-- NEVE DE NATAL — ver secção 11 do CSS e o script "NEVE" no fim -->
+<canvas id="neve" aria-hidden="true"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="neveGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9d8f5"/>
+    </linearGradient>
+  </defs>
+</svg>
 
 <script>
 /* ===========================================================
@@ -1649,12 +1907,66 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
   // este visualizador mostra ao clicar. Se a imagem grande ainda
   // não existir/não carregar, mostra-se o thumbnail em alternativa,
   // para nunca ficar vazio.
-  document.body.addEventListener('click', function(e){
-    var gatilho = e.target.closest('.item, .carrossel-item');
-    if(!gatilho) return;
+  var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lista = [];            // cartões da galeria (para anterior / seguinte)
+  var indice = -1;
+  var contador = document.getElementById('lightboxContador');
 
+  function removerFantasmas(){
+    document.querySelectorAll('.lightbox-fantasma').forEach(function(g){ g.remove(); });
+  }
+
+  // "ZOOM": uma cópia do thumbnail parte do cartão clicado e cresce
+  // até ao tamanho final; quando a imagem grande está pronta, troca-se.
+  function zoomDeOrigem(o, thumb, real){
+    if(reduz || !thumb.naturalWidth) return;
+    var nw = thumb.naturalWidth, nh = thumb.naturalHeight;
+    var esc = Math.min(window.innerWidth * 0.9 / nw, window.innerHeight * 0.84 / nh);
+    var w = nw * esc, h = nh * esc;
+
+    var g = document.createElement('img');
+    g.className = 'lightbox-fantasma';
+    g.alt = '';
+    g.src = thumb.currentSrc || thumb.src;
+    g.style.left = o.left + 'px';
+    g.style.top = o.top + 'px';
+    g.style.width = o.width + 'px';
+    g.style.height = o.height + 'px';
+    document.body.appendChild(g);
+    real.style.opacity = '0';
+    g.getBoundingClientRect();                    // força o início da animação
+    g.style.left = ((window.innerWidth - w) / 2) + 'px';
+    g.style.top = ((window.innerHeight - h) / 2) + 'px';
+    g.style.width = w + 'px';
+    g.style.height = h + 'px';
+    g.style.borderRadius = '12px';
+
+    var animado = false, carregada = false, feito = false;
+    function fim(){
+      if(feito || !(animado && carregada)) return;
+      feito = true;
+      real.style.opacity = '';
+      g.style.opacity = '0';
+      setTimeout(function(){ g.remove(); }, 280);
+    }
+    setTimeout(function(){ animado = true; fim(); }, 580);
+    function pronta(){ carregada = true; fim(); }
+    if(real.complete && real.naturalWidth) pronta();
+    else{
+      real.addEventListener('load', pronta);
+      real.addEventListener('error', pronta);
+      setTimeout(pronta, 5000);
+    }
+  }
+
+  function atualizarContador(){
+    if(contador) contador.textContent = lista.length > 1 ? (indice + 1) + ' / ' + lista.length : '';
+  }
+
+  function abrirGatilho(gatilho, origem){
     var imgOriginal = gatilho.querySelector('img');
     var srcGrande = gatilho.dataset.imagemGrande;
+    removerFantasmas();
     caixa.innerHTML = '';
     imgAtual = null;
 
@@ -1673,12 +1985,66 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
       img.src = srcGrande || imgOriginal.src;
       caixa.appendChild(img);
       imgAtual = img;
+      if(origem) zoomDeOrigem(origem, imgOriginal, img);
     }
 
     posX = 0; posY = 0;
     caixa.classList.remove('zoom');
     lightbox.classList.add('ativa');
     document.body.style.overflow = 'hidden';
+  }
+
+  // anterior (-1) / seguinte (+1) — só quando aberto a partir da galeria
+  function navegar(delta){
+    if(lista.length < 2 || !lightbox.classList.contains('ativa')) return;
+    indice = (indice + delta + lista.length) % lista.length;
+    atualizarContador();
+    abrirGatilho(lista[indice], null);
+    if(caixa.animate && !reduz){
+      caixa.animate(
+        [{ opacity:0, transform:'translateX(' + (delta * 48) + 'px)' }, { opacity:1, transform:'none' }],
+        { duration:320, easing:'cubic-bezier(.2,.8,.2,1)' }
+      );
+    }
+  }
+
+  document.body.addEventListener('click', function(e){
+    var gatilho = e.target.closest('.item, .carrossel-item, .galeria-item');
+    if(!gatilho) return;
+
+    var origem = null;
+    if(gatilho.classList.contains('galeria-item')){
+      lista = Array.prototype.slice.call(gatilho.parentNode.querySelectorAll('.galeria-item'));
+      indice = lista.indexOf(gatilho);
+      var im = gatilho.querySelector('img');
+      if(im){
+        var r = im.getBoundingClientRect();
+        origem = { left:r.left, top:r.top, width:r.width, height:r.height };
+      }
+    }else{
+      lista = [];
+      indice = -1;
+    }
+    lightbox.classList.toggle('com-lista', lista.length > 1);
+    atualizarContador();
+    abrirGatilho(gatilho, origem);
+  });
+
+  document.getElementById('lightboxAnterior').addEventListener('click', function(){ navegar(-1); });
+  document.getElementById('lightboxSeguinte').addEventListener('click', function(){ navegar(1); });
+
+  // deslizar o dedo para o lado muda de projeto (só quando não há zoom)
+  var swX = 0, swY = 0, swAtivo = false;
+  caixa.addEventListener('touchstart', function(e){
+    swAtivo = e.touches.length === 1 && !caixa.classList.contains('zoom');
+    if(swAtivo){ swX = e.touches[0].clientX; swY = e.touches[0].clientY; }
+  }, { passive:true });
+  caixa.addEventListener('touchend', function(e){
+    if(!swAtivo) return;
+    swAtivo = false;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - swX, dy = t.clientY - swY;
+    if(Math.abs(dx) > 60 && Math.abs(dy) < 60) navegar(dx < 0 ? 1 : -1);
   });
 
   function aplicarPosicao(comTransicao){
@@ -1778,7 +2144,8 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
   function fecharLightbox(){
     lightbox.classList.remove('ativa');
     caixa.classList.remove('zoom', 'a-arrastar');
-    document.body.style.overflow = '';
+    removerFantasmas();
+    document.body.style.overflow = document.documentElement.classList.contains('galeria-aberta') ? 'hidden' : '';
     posX = 0; posY = 0;
   }
 
@@ -1788,6 +2155,8 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
   });
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape') fecharLightbox();
+    else if(e.key === 'ArrowLeft') navegar(-1);
+    else if(e.key === 'ArrowRight') navegar(1);
   });
 })();
 
@@ -1979,255 +2348,308 @@ html.a-carregar .flut-i{ animation-play-state:paused; }
   }
 
 })();
-
 /* ===========================================================
-   INTERAÇÃO + ANIMAÇÕES EXTRA (secção adicionada)
-   progresso de scroll, nav inteligente, títulos palavra a palavra,
-   anel do rato, inclinação 3D dos cartões, botão magnético,
-   parallax do hero com o rato, marquee que acelera com o scroll
-   e setas anterior/seguinte no visualizador.
+   GALERIA "EXPLORAR TUDO" — abre todos os projetos de uma vez.
+   Os cartões são criados a partir dos trabalhos que já existem na
+   página (grelha + carrossel), sem repetições. Por isso, ao
+   adicionares um trabalho novo no HTML, ele aparece aqui sozinho.
+   Clicar num cartão abre o visualizador com zoom (ver LIGHTBOX).
 =========================================================== */
 (function(){
-  var reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fino  = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var $ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var btn = document.getElementById('explorarTudo');
+  var galeria = document.getElementById('galeria');
+  var grelha = document.getElementById('galeriaGrelha');
+  var scroll = document.getElementById('galeriaScroll');
+  var fechar = document.getElementById('galeriaFechar');
+  var contagem = document.getElementById('galeriaContagem');
+  var btnContagem = document.getElementById('explorarContagem');
+  var lightbox = document.getElementById('lightbox');
+  if(!btn || !galeria || !grelha) return;
+
   var raiz = document.documentElement;
+  var construida = false;
+  var ultimoFoco = null;
 
-  /* títulos palavra a palavra */
-  $('.sobre h2, .trabalhos-header h2, .contacto h2').forEach(function(h){
-    var w = 0, nos = Array.prototype.slice.call(h.childNodes);
-    h.textContent = '';
-    nos.forEach(function(n){
-      if(n.nodeType !== 3){ h.appendChild(n); return; }
-      n.textContent.split(/\s+/).filter(Boolean).forEach(function(p){
-        var s = document.createElement('span'), i = document.createElement('span');
-        s.className = 'pal'; i.style.setProperty('--w', w++); i.textContent = p;
-        s.appendChild(i); h.appendChild(s); h.appendChild(document.createTextNode(' '));
-      });
+  // trabalhos únicos (o carrossel duplica os seus itens para o loop,
+  // por isso comparamos pelo ficheiro do thumbnail)
+  function coletar(){
+    var vistos = {}, res = [];
+    document.querySelectorAll('.grelha .item, #carrossel .carrossel-item').forEach(function(el){
+      var im = el.querySelector('img');
+      if(!im || el.classList.contains('sem-imagem')) return;
+      var chave = im.getAttribute('src');
+      if(!chave || vistos[chave]) return;
+      vistos[chave] = true;
+      res.push(el);
     });
-  });
-
-  /* progresso, nav que esconde/aparece, marquee que acelera */
-  var prog = document.createElement('div');
-  prog.className = 'progresso'; document.body.appendChild(prog);
-  var nav = document.querySelector('.nav');
-  var track = document.querySelector('.marquee-track');
-  var anim = track && track.getAnimations && track.getAnimations()[0];
-  var ultimo = scrollY, vel = 0;
-
-  addEventListener('scroll', function(){
-    var y = scrollY, max = raiz.scrollHeight - innerHeight, d = y - ultimo;
-    ultimo = y;
-    prog.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')';
-    if(nav && !raiz.classList.contains('a-carregar')){
-      if(d > 4 && y > 300) nav.classList.add('escondida');
-      else if(d < -4 || y <= 300) nav.classList.remove('escondida');
-    }
-    vel = Math.max(vel, Math.min(Math.abs(d), 80));
-  }, { passive:true });
-
-  if(anim && !reduz){
-    (function volta(){
-      vel *= 0.93;
-      anim.playbackRate = 1 + vel / 8;
-      requestAnimationFrame(volta);
-    })();
+    return res;
   }
 
-  /* link da secção ativa */
-  if('IntersectionObserver' in window){
-    var ob = new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(!e.isIntersecting) return;
-        $('.nav a').forEach(function(a){
-          a.classList.toggle('ativo', a.getAttribute('href') === '#' + e.target.id);
-        });
-      });
-    }, { rootMargin:'-45% 0px -50% 0px' });
-    $('#sobre, #trabalhos, #contacto').forEach(function(s){ ob.observe(s); });
+  function atualizarContagem(){
+    var n = grelha.children.length || coletar().length;
+    var txt = n + (n === 1 ? ' trabalho' : ' trabalhos');
+    contagem.textContent = txt;
+    btnContagem.textContent = n;
   }
 
-  /* só com rato e movimento permitido */
-  if(fino && !reduz){
-    /* anel que segue o rato */
-    var anel = document.createElement('div');
-    anel.className = 'anel'; document.body.appendChild(anel);
-    var mx = -100, my = -100, ax = -100, ay = -100;
-    addEventListener('mousemove', function(e){
-      mx = e.clientX; my = e.clientY; anel.classList.add('on');
-    }, { passive:true });
-    document.addEventListener('mouseleave', function(){ anel.classList.remove('on'); });
-    document.addEventListener('mouseover', function(e){
-      var cartao = e.target.closest('.item, .carrossel-item');
-      var link = e.target.closest('a, button');
-      anel.classList.toggle('grande', !!cartao);
-      anel.classList.toggle('mini', !!link && !cartao);
+  function construir(){
+    if(construida) return;
+    construida = true;
+    coletar().forEach(function(el, n){
+      var im = el.querySelector('img');
+      var tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'galeria-item';
+      tile.dataset.imagemGrande = el.dataset.imagemGrande || '';
+      tile.dataset.titulo = el.dataset.titulo || '';
+      tile.style.setProperty('--i', Math.min(n, 14));
+
+      var img = document.createElement('img');
+      img.src = im.getAttribute('src');
+      img.alt = im.alt || '';
+      img.decoding = 'async';
+      img.addEventListener('error', function(){ tile.remove(); atualizarContagem(); });
+      tile.appendChild(img);
+
+      var tit = el.querySelector('.legenda h3');
+      if(tit){
+        var leg = document.createElement('span');
+        leg.className = 'galeria-legenda';
+        leg.textContent = tit.textContent;
+        tile.appendChild(leg);
+        tile.setAttribute('aria-label', tit.textContent + ' — ampliar');
+      }else{
+        tile.setAttribute('aria-label', (im.alt || 'Projeto') + ' — ampliar');
+      }
+      grelha.appendChild(tile);
     });
-    (function seguir(){
-      ax += (mx - ax) * 0.18; ay += (my - ay) * 0.18;
-      anel.style.transform = 'translate(' + ax + 'px,' + ay + 'px)';
-      requestAnimationFrame(seguir);
-    })();
+    atualizarContagem();
+  }
 
-    /* inclinação 3D + brilho nos cartões */
-    $('.grelha .item').forEach(function(el){
-      el.addEventListener('pointerenter', function(){
-        el.style.transitionDelay = '0ms'; el.classList.add('inclinando');
-      });
-      el.addEventListener('pointermove', function(e){
-        var r = el.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        el.style.setProperty('--ry', (x - .5) * 10 + 'deg');
-        el.style.setProperty('--rx', (.5 - y) * 10 + 'deg');
-        el.style.setProperty('--mx', x * 100 + '%');
-        el.style.setProperty('--my', y * 100 + '%');
-      });
-      el.addEventListener('pointerleave', function(){
-        el.classList.remove('inclinando');
-        el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg');
-      });
+  function inerte(valor){
+    ['.conteudo', '.nav'].forEach(function(s){
+      var el = document.querySelector(s);
+      if(el) el.inert = valor;
     });
-
-    /* botão magnético */
-    var b = document.querySelector('.botao-contacto');
-    if(b){
-      b.addEventListener('pointermove', function(e){
-        var r = b.getBoundingClientRect();
-        b.style.translate = (e.clientX - r.left - r.width / 2) * .3 + 'px ' + (e.clientY - r.top - r.height / 2) * .4 + 'px';
-      });
-      b.addEventListener('pointerleave', function(){ b.style.translate = ''; });
-    }
-
-    /* parallax do hero com o rato */
-    var hero = document.querySelector('.hero');
-    var hc = document.querySelector('.hero-conteudo');
-    var ce = document.getElementById('campoEstrelas');
-    if(hero && hc && ce){
-      hero.addEventListener('pointermove', function(e){
-        var x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
-        hc.style.translate = x * -24 + 'px ' + y * -16 + 'px';
-        ce.style.translate = x * 30 + 'px ' + y * 20 + 'px';
-      });
-    }
   }
 
-  /* visualizador: anterior / seguinte (botões, setas do teclado) */
-  var lb = document.getElementById('lightbox'), atual = null;
-  document.body.addEventListener('click', function(e){
-    var g = e.target.closest('.item, .carrossel-item');
-    if(g) atual = g;
-  }, true);
-  function ir(d){
-    if(!atual || !lb.classList.contains('ativa')) return;
-    var lista = $(atual.classList.contains('item') ? '.grelha .item' : '#carrossel .carrossel-item');
-    var n = lista[(lista.indexOf(atual) + d + lista.length) % lista.length];
-    if(n) n.click();
+  function abrir(){
+    construir();
+    ultimoFoco = document.activeElement;
+    scroll.scrollTop = 0;
+    galeria.classList.add('aberta');
+    galeria.setAttribute('aria-hidden', 'false');
+    raiz.classList.add('galeria-aberta');
+    document.body.style.overflow = 'hidden';
+    inerte(true);
+    setTimeout(function(){ fechar.focus({ preventScroll:true }); }, 60);
   }
-  ['ant','seg'].forEach(function(c, i){
-    var bt = document.createElement('button');
-    bt.className = 'lb-seta ' + c;
-    bt.setAttribute('aria-label', i ? 'Seguinte' : 'Anterior');
-    bt.textContent = i ? '→' : '←';
-    bt.addEventListener('click', function(){ ir(i ? 1 : -1); });
-    lb.appendChild(bt);
-  });
+
+  function fecharGaleria(){
+    galeria.classList.remove('aberta');
+    galeria.setAttribute('aria-hidden', 'true');
+    raiz.classList.remove('galeria-aberta');
+    document.body.style.overflow = '';
+    inerte(false);
+    if(ultimoFoco && ultimoFoco.focus) ultimoFoco.focus({ preventScroll:true });
+  }
+
+  btn.addEventListener('click', abrir);
+  fechar.addEventListener('click', fecharGaleria);
+
+  // ESC: se o visualizador estiver aberto, fecha só esse (ele trata
+  // do seu próprio ESC); caso contrário fecha a galeria.
+  // "true" = fase de captura, para correr antes do ESC do visualizador.
   document.addEventListener('keydown', function(e){
-    if(e.key === 'ArrowRight') ir(1);
-    if(e.key === 'ArrowLeft') ir(-1);
-  });
+    if(e.key !== 'Escape') return;
+    if(lightbox.classList.contains('ativa')) return;
+    if(galeria.classList.contains('aberta')) fecharGaleria();
+  }, true);
+
+  atualizarContagem();
 })();
 
 /* ===========================================================
-   METEOROS — pedras com cauda de cor que atravessam cada secção em
-   diagonal, a ritmos diferentes, com pausas entre passagens. Também
-   se deslocam com o scroll (profundidade) e reagem ao rato.
-   Para mudar a quantidade/tamanho, ajusta SECCOES (2.º e 5.º valores).
+   NEVE DE NATAL
+   1) Flocos a cair (canvas por cima da página, não bloqueia cliques).
+      A quantidade adapta-se ao tamanho do ecrã (menos no telemóvel).
+   2) Acumulação: no topo de cada cartão de trabalho (e no botão de
+      contacto) vai crescendo uma "capa" de neve ao longo do tempo.
+      Cada uma tem forma, ritmo e atraso próprios, para não parecer
+      tudo igual. A neve recomeça do zero a cada visita.
+   Começa quando a intro termina.
 =========================================================== */
 (function(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var fino = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  var R = Math.random, uid = 0;
-  var CORES = {
-    escuro:['--papel','--sol','--coral','--menta'],
-    claro:['--coral','--violeta','--menta','--tinta'],
-    sol:['--tinta','--coral','--violeta']
-  };
-  /* [secção, quantidade, z-index da camada, paleta, escala do tamanho] */
-  var SECCOES = [
-    ['.hero', 6, 1, 'escuro', 1],
-    ['.sobre', 4, -1, 'claro', 1],
-    ['.trabalhos', 6, 2, 'escuro', .75],
-    ['.contacto', 4, -1, 'sol', 1]
+  var canvas = document.getElementById('neve');
+  if(!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var raiz = document.documentElement;
+  var reduz = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- AJUSTES (podes mexer à vontade) ----------
+  var DENSIDADE = 11000;      // px² do ecrã por floco (número MENOR = mais neve)
+  var MIN_FLOCOS = 45;
+  var MAX_FLOCOS = 150;
+  var TEMPO_ACUMULAR = 45;    // segundos até a neve estar a ~63% do máximo (~95% aos 2 min15)
+  // onde se acumula neve: seletor CSS, margem lateral dos montes, altura máxima (px, 0 = automática)
+  // e espessura (px) da neve que contorna os cantos redondos
+  var SUPERFICIES = [
+    { sel: '.item',           inset: 'calc(var(--radius) * .5)', altura: 0,  borda: 7 },
+    { sel: '.botao-contacto', inset: '12%',           altura: 12, borda: 4 }
   ];
-  function meteoro(){
-    var k = ++uid;
-    return '<svg viewBox="0 0 200 64" aria-hidden="true"><defs>' +
-      '<linearGradient id="mt'+k+'" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".85"/></linearGradient>' +
-      '<radialGradient id="mh'+k+'"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>' +
-      '<path d="M0 32L170 20V44z" fill="url(#mt'+k+')"/>' +
-      '<path d="M60 32L170 26V38z" fill="url(#mt'+k+')" opacity=".7"/>' +
-      '<circle cx="176" cy="32" r="30" fill="url(#mh'+k+')"/>' +
-      '<path d="M163 28l7-10 12 3 7 11-4 12-11 5-11-6z" fill="currentColor"/>' +
-      '<circle cx="172" cy="27" r="4" fill="#fff" fill-opacity=".4"/>' +
-      '<circle cx="181" cy="38" r="3.5" fill="#000" fill-opacity=".25"/></svg>';
+  // -------------------------------------------------------
+
+  var w = 0, h = 0, flocos = [], caps = [];
+  var t0 = 0, ultimo = 0, vivo = false;
+
+  function aleat(a, b){ return a + Math.random() * (b - a); }
+
+  // floco desenhado uma vez (miolo branco + halo azulado suave, para
+  // também se ver nas secções claras da página)
+  function criarSprite(){
+    var s = document.createElement('canvas');
+    s.width = s.height = 64;
+    var c = s.getContext('2d');
+    var g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0,   'rgba(255,255,255,1)');
+    g.addColorStop(.38, 'rgba(255,255,255,.95)');
+    g.addColorStop(.62, 'rgba(170,192,238,.42)');
+    g.addColorStop(1,   'rgba(170,192,238,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 64, 64);
+    return s;
   }
-  var esc = Math.min(Math.max(innerWidth / 1300, .6), 1.15);
-  var secs = [], mx = 0, my = 0, pendente = false;
+  var sprite = criarSprite();
 
-  SECCOES.forEach(function(c){
-    var sec = document.querySelector(c[0]);
-    if(!sec) return;
-    var camada = document.createElement('div');
-    camada.className = 'flut-camada';
-    camada.style.zIndex = c[2];
-    sec.insertBefore(camada, sec.firstChild);
-    var S = { el:sec, itens:[] };
-    var n = Math.max(3, Math.round(c[1] * esc));
-    for(var i = 0; i < n; i++){
-      var tam = (90 + R() * 110) * esc * c[4];
-      var o = document.createElement('div'), d = document.createElement('div');
-      var dir = R() < .5 ? 1 : -1;
-      var a = (25 + R() * 18) * Math.PI / 180;
-      var dist = 260 + R() * 320, dur = 9 + R() * 7;
-      o.className = 'flut'; d.className = 'flut-i';
-      o.style.width = tam.toFixed(0) + 'px';
-      o.style.height = (tam * .32).toFixed(0) + 'px';
-      o.style.top = ((i + R() * .8) / n * 85 + 2).toFixed(1) + '%';
-      o.style.left = (R() * 80 + 5).toFixed(1) + '%';
-      d.style.setProperty('--dur', dur.toFixed(1) + 's');
-      d.style.setProperty('--atr', (-R() * dur).toFixed(1) + 's');
-      d.style.setProperty('--tx', (Math.cos(a) * dist * dir).toFixed(0) + 'px');
-      d.style.setProperty('--ty', (Math.sin(a) * dist).toFixed(0) + 'px');
-      d.style.setProperty('--ang', (dir === 1 ? a * 180 / Math.PI : 180 - a * 180 / Math.PI).toFixed(0) + 'deg');
-      var p = CORES[c[3]];
-      d.style.color = 'var(' + p[Math.floor(R() * p.length)] + ')';
-      d.innerHTML = meteoro();
-      o.appendChild(d); camada.appendChild(o);
-      S.itens.push({ el:o, prof:(R() < .3 ? -1 : 1) * (.06 + R() * .22) });
+  function novoFloco(inicial){
+    var r = aleat(1.1, 4.2);
+    return {
+      x: aleat(0, w),
+      y: inicial ? aleat(-h * 0.7, 0) : -r * 3,   // no início vêm "de cima", aos poucos
+      r: r,
+      vy: 20 + r * 13 + aleat(0, 8),               // maiores = mais perto = mais rápidos
+      amp: aleat(8, 26),
+      freq: aleat(.4, 1.1),
+      fase: aleat(0, 6.28),
+      a: 0.45 + (r / 4.2) * 0.5
+    };
+  }
+
+  function dimensionar(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var alvo = Math.max(MIN_FLOCOS, Math.min(MAX_FLOCOS, Math.round(w * h / DENSIDADE)));
+    while(flocos.length < alvo) flocos.push(novoFloco(true));
+    if(flocos.length > alvo) flocos.length = alvo;
+  }
+
+  function quadro(agora){
+    var dt = Math.min((agora - ultimo) / 1000, 0.05);
+    ultimo = agora;
+    var tt = (agora - t0) / 1000;
+    var vento = Math.sin(tt * 0.23) * 14 + Math.sin(tt * 0.07) * 8;   // brisa lenta
+
+    ctx.clearRect(0, 0, w, h);
+    for(var i = 0; i < flocos.length; i++){
+      var f = flocos[i];
+      f.y += f.vy * dt;
+      f.x += (Math.sin(tt * f.freq + f.fase) * f.amp + vento * (0.4 + f.r / 4.2)) * dt;
+      if(f.y - f.r * 2 > h){ flocos[i] = novoFloco(false); continue; }
+      if(f.x < -20) f.x = w + 20; else if(f.x > w + 20) f.x = -20;
+      var d = f.r * 3.2;
+      ctx.globalAlpha = f.a;
+      ctx.drawImage(sprite, f.x - d / 2, f.y - d / 2, d, d);
     }
-    secs.push(S);
-  });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(quadro);
+  }
 
-  function atualizar(){
-    pendente = false;
-    var vh = innerHeight;
-    secs.forEach(function(S){
-      var r = S.el.getBoundingClientRect();
-      if(r.bottom < -200 || r.top > vh + 200) return;
-      var c = (r.top + r.height / 2) - vh / 2;
-      S.itens.forEach(function(o){
-        var y = Math.max(-240, Math.min(240, -c * o.prof));
-        o.el.style.translate = (mx * o.prof * 80) + 'px ' + (y + my * o.prof * 50) + 'px';
+  // ---------- capas de neve nos cartões ----------
+  // desenha uma linha de pequenos montes, diferente de cada vez
+  function caminhoMontes(){
+    var W = 1000, pts = [[0, 80]], x = 40 + Math.random() * 60;
+    while(x < W - 60){
+      pts.push([x, 6 + Math.random() * 46]);
+      x += 70 + Math.random() * 110;
+    }
+    pts.push([W, 82]);
+    var d = 'M0 100 L0 ' + pts[0][1];
+    for(var i = 0; i < pts.length - 1; i++){
+      var p = pts[i], q = pts[i + 1];
+      d += ' Q' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ' ' +
+           ((p[0] + q[0]) / 2).toFixed(1) + ' ' + ((p[1] + q[1]) / 2).toFixed(1);
+    }
+    var u = pts[pts.length - 1];
+    d += ' T' + u[0] + ' ' + u[1] + ' L' + W + ' 100 Z';
+    return '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+           '<path d="' + d + '" fill="url(#neveGrad)"/></svg>';
+  }
+
+  function criarCaps(){
+    SUPERFICIES.forEach(function(s){
+      document.querySelectorAll(s.sel).forEach(function(el){
+        var cap = document.createElement('div');
+        cap.className = 'neve-topo';
+        cap.setAttribute('aria-hidden', 'true');
+        cap.style.left = cap.style.right = s.inset;
+        if(s.altura) cap.style.setProperty('--neve-max', s.altura + 'px');
+        cap.innerHTML = caminhoMontes();
+        var borda = document.createElement('div');
+        borda.className = 'neve-borda';
+        borda.setAttribute('aria-hidden', 'true');
+        borda.style.setProperty('--neve-borda', s.borda + 'px');
+        if(window.getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        el.appendChild(borda);
+        el.appendChild(cap);
+        caps.push({ el: el, atraso: Math.random() * 8, taxa: 0.75 + Math.random() * 0.6 });
       });
     });
   }
-  function pedir(){ if(!pendente){ pendente = true; requestAnimationFrame(atualizar); } }
-  addEventListener('scroll', pedir, { passive:true });
-  addEventListener('resize', pedir);
-  if(fino) addEventListener('mousemove', function(e){
-    mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; pedir();
-  }, { passive:true });
-  atualizar();
+
+  function atualizarCaps(){
+    var t = (performance.now() - t0) / 1000;
+    for(var i = 0; i < caps.length; i++){
+      var c = caps[i];
+      var k = reduz ? 0.55 : 1 - Math.exp(-Math.max(0, t - c.atraso) * c.taxa / TEMPO_ACUMULAR);
+      c.el.style.setProperty('--k', k.toFixed(3));
+    }
+  }
+
+  function iniciar(){
+    if(vivo) return;
+    vivo = true;
+    t0 = performance.now();
+    ultimo = t0;
+    dimensionar();
+    criarCaps();
+    canvas.classList.add('ativa');
+    atualizarCaps();
+    if(!reduz){
+      requestAnimationFrame(quadro);
+      setInterval(atualizarCaps, 700);
+    }
+  }
+
+  var tRedim;
+  window.addEventListener('resize', function(){
+    clearTimeout(tRedim);
+    tRedim = setTimeout(function(){ if(vivo) dimensionar(); }, 150);
+  });
+
+  // espera que a intro termine (ela remove a classe "a-carregar")
+  function pronto(){ return !raiz.classList.contains('a-carregar'); }
+  if(pronto()){
+    iniciar();
+  }else{
+    var mo = new MutationObserver(function(){
+      if(pronto()){ mo.disconnect(); iniciar(); }
+    });
+    mo.observe(raiz, { attributes: true, attributeFilter: ['class'] });
+  }
 })();
 </script>
 
